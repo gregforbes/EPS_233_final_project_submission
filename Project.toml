@@ -1,0 +1,7 @@
+[deps]
+ArgParse = "c7e460c6-2fb9-53a9-8c5b-16f535851c63"
+FFTW = "7a1cc6ca-52ef-59f5-83cd-3a7055c09341"
+NPZ = "15e1cf62-19b3-5cfa-8e77-841668bca605"
+Proj = "c94c279d-25a6-4763-9509-64d165bea63e"
+PyPlot = "d330b81b-6aea-500a-939a-2ce795aea3ee"
+Shapefile = "8e980c4a-a4fe-5da2-b3a7-4b4b0353a2f4"

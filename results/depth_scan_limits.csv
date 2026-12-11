@@ -1,0 +1,4 @@
+mine,real_top_meters,largest_anomaly_at_real_depth_nanotesla,noise_nanotesla,detection_level_nanotesla,limit_top_meters,limit_center_meters,deepest_scanned_top_meters,status
+Ernest Henry,40.0,6644.517490358964,12.0,36.0,3237.826250267538,3837.826250267538,5000.0,found
+Olympic Dam,325.0,880.8899276761756,12.0,36.0,3495.429300489454,4413.777292863843,5500.0,found
+Sunnyside,928.0,109.567327880994,12.0,36.0,1959.862466033619,2659.862466033619,3500.0,found
