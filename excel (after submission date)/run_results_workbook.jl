@@ -59,9 +59,10 @@ const NOISE_LEVELS = (synthetic = [5, 12], measured = 12)
 ### Names of the tabs.
 const TABS = (table_31 = "Table 3.1", table_32 = "Table 3.2", table_33 = "Table 3.3", figure_31 = "Figure 3.1", figure_34 = "Figure 3.4", figure_37 = "Figure 3.7", text_numbers = "Text numbers", settings = "Settings", full_map = "EH full map", divider_tables = "--- Tables and figures ---", divider_data = "--- Data ---")
 
-### Rows of the layout: First data row of a data tab; first calculation row, header row of the working rows and first
-### working row of a block on a table or figure tab.
-const ROWS = (data_first = 5, calculation_first = 4, work_header = 24, work_first = 25)
+### Rows of the layout: The group titles, header row and first data row of a data tab, below an empty row; the header row
+### and first data row of the full map; the first calculation row, header row of the working rows and first working row
+### of a block on a table or figure tab.
+const ROWS = (data_title = 4, data_header = 5, data_first = 6, map_header = 4, map_first = 5, calculation_first = 4, work_header = 24, work_first = 25)
 
 ### Columns of a data tab: The cells of the block (north start, north end, east start, east end, top, bottom) and their
 ### magnetization; the second set of cells (true deposit or geological body) and its magnetization; and the maps.
@@ -287,7 +288,7 @@ end
 
 function place_data!(sheet, first_column, headers, columns)
 
-    place_row!(sheet, 4, headers; column = first_column, bold = true)
+    place_row!(sheet, ROWS.data_header, headers; column = first_column, bold = true)
 
     for (offset, values) in enumerate(columns)
         for (index, value) in enumerate(values)
@@ -308,9 +309,9 @@ function run_sheet(sheet, run, title, source, second_title, second_header, map_h
 
     place!(sheet, 1, 1, title; bold = true)
     place!(sheet, 2, 1, source)
-    place!(sheet, 3, COLUMNS.cell, "Cells of the block and recovered magnetization"; bold = true)
-    place!(sheet, 3, COLUMNS.second, second_title; bold = true)
-    place!(sheet, 3, COLUMNS.map, "Maps at the observation points"; bold = true)
+    place!(sheet, ROWS.data_title, COLUMNS.cell, "Cells of the block and recovered magnetization"; bold = true)
+    place!(sheet, ROWS.data_title, COLUMNS.second, second_title; bold = true)
+    place!(sheet, ROWS.data_title, COLUMNS.map, "Maps at the observation points"; bold = true)
 
     cell_columns = [run.cells[:, index] for index in 1:6]
     cell_widths = place_data!(sheet, COLUMNS.cell, vcat(EDGE_HEADERS, ["Recovered magnetization (A/m)"]), vcat(cell_columns, [run.M]))
@@ -319,7 +320,7 @@ function run_sheet(sheet, run, title, source, second_title, second_header, map_h
     map_widths = place_data!(sheet, COLUMNS.map, vcat(["North (m)", "East (m)"], map_headers), vcat([run.points[:, 1], run.points[:, 2]], map_columns))
 
     ### Keep the header rows in view, widen each column to its header, and leave an empty column of width 6 between the three groups.
-    XLSX.freezePanes(sheet, "A5")
+    XLSX.freezePanes(sheet, "A$(ROWS.data_first)")
     set_widths!(sheet, vcat(cell_widths, second_widths, map_widths, [(COLUMNS.M + 1, 6), (COLUMNS.second_M + 1, 6)]))
 
     return nothing
@@ -436,23 +437,23 @@ function full_map_sheet(sheet, map)
 
     place!(sheet, 1, 1, "Data: Ernest Henry, the measured map at its full resolution (nT)."; bold = true)
     place!(sheet, 2, 1, "Source: data/01 Ernest Henry, Queensland/magnetic_map.npz. Rows run south to north and columns west to east, from the published position of the deposit.")
-    place!(sheet, 4, 1, "North (m) down, east (m) across"; bold = true)
+    place!(sheet, ROWS.map_header, 1, "North (m) down, east (m) across"; bold = true)
     for (index, value) in enumerate(east)
-        place!(sheet, 4, 1 + index, Float64(value); bold = true)
+        place!(sheet, ROWS.map_header, 1 + index, Float64(value); bold = true)
     end
 
     ### 3) Place the north coordinate and the values of each row of the map.
 
     for i in eachindex(north)
-        place!(sheet, ROWS.data_first + i - 1, 1, Float64(north[i]))
+        place!(sheet, ROWS.map_first + i - 1, 1, Float64(north[i]))
         for j in eachindex(east)
-            place!(sheet, ROWS.data_first + i - 1, 1 + j, Float64(values[i, j]))
+            place!(sheet, ROWS.map_first + i - 1, 1 + j, Float64(values[i, j]))
         end
     end
 
     ### 4) Keep the header row and the first column in view, and set the column width.
 
-    XLSX.freezePanes(sheet, "B5")
+    XLSX.freezePanes(sheet, "B$(ROWS.map_first)")
     set_widths!(sheet, [(1, 28)])
 
     return nothing
@@ -1008,9 +1009,9 @@ function text_numbers_sheet(sheet, map)
     north_count = length(map["north_meters"])
     east_count = length(map["east_meters"])
     place!(sheet, 1, 1, "Numbers quoted in the text of Section 3.4 which belong to no table or figure"; bold = true)
-    north = on(TABS.full_map, span(1, ROWS.data_first, ROWS.data_first + north_count - 1))
-    east = on(TABS.full_map, string(fixed(2, 4), ":", fixed(1 + east_count, 4)))
-    area = on(TABS.full_map, string(fixed(2, ROWS.data_first), ":", fixed(1 + east_count, ROWS.data_first + north_count - 1)))
+    north = on(TABS.full_map, span(1, ROWS.map_first, ROWS.map_first + north_count - 1))
+    east = on(TABS.full_map, string(fixed(2, ROWS.map_header), ":", fixed(1 + east_count, ROWS.map_header)))
+    area = on(TABS.full_map, string(fixed(2, ROWS.map_first), ":", fixed(1 + east_count, ROWS.map_first + north_count - 1)))
 
     ### 2) Place the calculations on the map inside the inversion window.
 
